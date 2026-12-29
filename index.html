@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>PetKey Banho e Tosa</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1f4e78" />
+  <script>
+    document.write('<scr' + 'ipt src="https:/' + '/cdn.jsdelivr.net' + '/npm/@supabase/' + 'supabase-js@2"></scr' + 'ipt>');
+  </script>
+  <style>
+    :root {
+      --azul: #1f4e78;
+      --azul-claro: #ddebf7;
+      --verde: #2e7d32;
+      --verde-escuro: #1b5e20;
+      --amarelo: #fff9db;
+      --bg: #eef2f6;
+      --borda: #cbd5e1;
+      --txt: #1f2937;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--txt); padding-bottom: 72px; }
+    header {
+      background: var(--azul); color: #fff; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 10;
+    }
+    header h1 { font-size: 16px; margin: 0; }
+    main { max-width: 760px; margin: 0 auto; padding: 12px; }
+    .card {
+      background: #fff; border: 1px solid var(--borda); border-radius: 8px;
+      padding: 12px; margin-bottom: 12px;
+    }
+    .row { display: flex; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .row label { width: 112px; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+    input, select, textarea {
+      width: 100%; padding: 8px 9px; border: 1px solid #94a3b8; border-radius: 5px;
+      font-size: 14px; background: #fff; color: var(--txt);
+    }
+    .btn-dots {
+      width: 38px; flex-shrink: 0; padding: 8px 0; font-weight: 700;
+      border: 1px solid #64748b; background: #e2e8f0; border-radius: 5px; cursor: pointer;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 560px) { .grid-2 { grid-template-columns: 1fr; } }
+    .box-group { border: 1px solid var(--borda); border-radius: 6px; padding: 8px; background: #f8fafc; }
+    .obs-box { background: var(--amarelo); min-height: 54px; font-size: 13px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .btn-agendar {
+      background: var(--verde); color: #052e16; border: 1px solid var(--verde-escuro);
+      padding: 12px; font-weight: 700; font-size: 15px; border-radius: 6px; cursor: pointer;
+    }
+    .btn-sec {
+      background: #e2e8f0; color: var(--txt); border: 1px solid #94a3b8;
+      padding: 10px 12px; font-weight: 600; font-size: 14px; border-radius: 6px; cursor: pointer;
+    }
+    .nav-bottom {
+      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+      border-top: 1px solid var(--borda); display: grid; grid-template-columns: repeat(5, 1fr); z-index: 20;
+    }
+    .nav-bottom button {
+      border: none; background: transparent; padding: 10px 4px; font-size: 12px;
+      font-weight: 600; color: #475569; cursor: pointer;
+    }
+    .nav-bottom button.ativo { color: var(--azul); background: var(--azul-claro); }
+    .hidden { display: none !important; }
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+      display: flex; align-items: center; justify-content: center; padding: 12px; z-index: 50;
+    }
+    .modal {
+      background: #f1f5f9; border: 1px solid #475569; border-radius: 8px;
+      width: 100%; max-width: 540px; max-height: 90vh; overflow-y: auto; padding: 12px;
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 10px; font-weight: 700; font-size: 15px;
+    }
+    .cal-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-sem { font-size: 12px; font-weight: 700; padding: 4px 0; color: rgb(31,78,120); }
+    .cal-sem.fds { color: rgb(180,60,40); }
+    .cal-dia {
+      border: 1px solid #cbd5e1; border-radius: 4px; padding: 8px 0;
+      font-size: 13px; cursor: pointer; background: rgb(248,250,252); color: rgb(31,41,55);
+    }
+    .cal-dia.fds { background: rgb(250,240,238); color: rgb(160,60,40); }
+    .cal-dia.hoje { background: rgb(221,235,247); color: rgb(31,78,120); font-weight: 700; }
+    .cal-dia.sel { background: rgb(31,78,120); color: #fff; font-weight: 700; }
+    .tabela-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; background: #fff; font-size: 12.5px; }
+    th, td { border: 1px solid #cbd5e1; padding: 6px; text-align: left; }
+    th { background: var(--azul); color: #fff; }
+    tr.linha-clicavel:hover, tr.linha-sel { background: var(--azul-claro); cursor: pointer; }
+    .btn-verde-full {
+      width: 100%; background: var(--verde); border: 1px solid var(--verde-escuro);
+      padding: 8px; font-size: 16px; font-weight: 700; border-radius: 5px; cursor: pointer; margin: 6px 0;
+    }
+   .nav-bottom {
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .resumo-cards {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0;
+    }
+    @media (max-width: 560px) { .resumo-cards { grid-template-columns: 1fr 1fr; } }
+    .resumo-item {
+      background: #f8fafc; border: 1px solid var(--borda); border-radius: 6px;
+      padding: 6px 8px; font-size: 11.5px;
+    }
+    .resumo-item strong { display: block; font-size: 14px; color: var(--azul); margin-top: 2px; }
+    .tabela-excel { max-height: 58vh; overflow: scroll; border: 1px solid var(--borda); }
+    .tabela-excel table { min-width: 1280px; }
+    .tabela-excel thead tr:first-child th {
+      position: sticky;
+      top: 0;
+      height: 32px;
+      line-height: 20px;
+      background: #1f4e78;
+      color: #fff;
+      z-index: 4;
+      white-space: nowrap;
+      box-sizing: border-box;
+    }
+    .tabela-excel thead tr.linha-filtros th {
+      position: sticky;
+      top: 32px;
+      background: #e2e8f0;
+      padding: 4px 3px;
+      z-index: 3;
+      box-sizing: border-box;
+    }
+    .tabela-excel thead tr.linha-filtros input {
+      padding: 4px 5px;
+      font-size: 11.5px;
+      min-width: 68px;
+      background: #fff;
+      border: 1px solid #94a3b8;
+    }
+    .tabela-excel::-webkit-scrollbar {
+      width: 24px;
+      height: 24px;
+    }
+    .tabela-excel::-webkit-scrollbar-track {
+      background: #cbd5e1;
+      border-radius: 10px;
+    }
+    .tabela-excel::-webkit-scrollbar-thumb {
+      background: #1f4e78;
+      border-radius: 10px;
+      border: 4px solid #cbd5e1;
+    }
+    .tabela-excel::-webkit-scrollbar-corner {
+      background: #cbd5e1;
+    }
+    .barra-nav-grade {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 6px;
+    }
+    .barra-nav-grade button {
+      background: #ddebf7; color: #1f4e78; border: 1px solid #1f4e78;
+      border-radius: 6px; padding: 8px 4px; font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="tituloTopo">PetKey Banho e Tosa</h1>
+    <button id="btnSair" class="btn-sec hidden" style="padding:5px 10px;font-size:12px;">Sair</button>
+  </header>
+
+  <!-- TELA DE LOGIN -->
+  <main id="viewLogin">
+    <div class="card" style="max-width:380px;margin:28px auto;">
+      <h2 style="margin-top:0;font-size:17px;color:var(--azul);">Acesso à Agenda Online</h2>
+      <div class="row"><label>E-mail</label><input id="loginEmail" type="email" placeholder="equipe@petkey.com.br" /></div>
+      <div class="row"><label>Senha</label><input id="loginSenha" type="password" placeholder="••••••••" /></div>
+      <button id="btnEntrar" class="btn-agendar" style="width:100%;">Entrar</button>
+    </div>
+  </main>
+
+  <!-- APP PRINCIPAL -->
+  <main id="viewApp" class="hidden">
+    <!-- ABA 1: NOVO / ALTERAR AGENDAMENTO -->
+    <section id="tabAgendar" class="card">
+      <h2 id="tituloFormAgto" style="margin:0 0 10px;font-size:15px;color:var(--azul);">Novo Agendamento</h2>
+
+      <div class="row">
+        <label>Data</label>
+        <input id="txtData" type="text" readonly />
+        <button type="button" id="btnCalendario" class="btn-dots">...</button>
+      </div>
+      <div class="row">
+        <label>Horário</label>
+        <select id="cboHora"></select>
+      </div>
+      <div class="row">
+        <label>DDD</label>
+        <input id="txtDDD" type="tel" maxlength="3" list="dlDDDs" />
+      </div>
+      <div class="row">
+        <label>Celular</label>
+        <input id="txtCelular" type="tel" />
+        <button type="button" class="btn-dots btn-abrir-pesquisa">...</button>
+      </div>
+      <div class="row">
+        <label>Nome do Tutor</label>
+        <input id="cboTutor" type="text" />
+        <button type="button" class="btn-dots btn-abrir-pesquisa">...</button>
+      </div>
+      <div class="row">
+        <label>Nome do Pet</label>
+        <select id="cboPet"></select>
+        <button type="button" class="btn-dots btn-abrir-pesquisa">...</button>
+      </div>
+      <div class="row">
+        <label>Porte</label>
+        <select id="cboPorte"></select>
+      </div>
+      <div class="row">
+        <label title="Qtde de Pctes é o mesmo que Qtde de ciclos">Qtde de Pctes</label>
+        <input id="txtCiclo" type="text" title="Qtde de Pctes é o mesmo que Qtde de ciclos" />
+      </div>
+      <div class="row" style="align-items:flex-start;">
+        <label>Observações</label>
+        <textarea id="txtObservacoes" class="obs-box" readonly></textarea>
+      </div>
+      <div class="row">
+        <label>Serviço</label>
+        <select id="cboServico"></select>
+      </div>
+
+      <div id="boxPacote" class="card hidden" style="background:#fffdf0;border-color:#eab308;">
+        <div style="font-weight:700;font-size:12.5px;margin-bottom:6px;">Sessões do pacote atual e Agendamentos Futuros (toque para abrir)</div>
+        <div class="tabela-wrap">
+          <table>
+            <thead><tr><th>Data/Hora</th><th>Serviço</th><th>Plano</th><th>Vr Pgto</th><th>Sessão</th></tr></thead>
+            <tbody id="tbodyPacote"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="box-group">
+          <div class="row"><label>Status Agenda</label><select id="cboStatusAgenda"></select></div>
+          <div class="row"><label>Status Pgto</label><select id="cboStatusPgto"></select></div>
+          <div class="row"><label>Forma Pgto</label><select id="cboFormaPgto"></select></div>
+          <div class="row"><label>Tipo Plano</label><select id="cboTipoPlano"></select></div>
+        </div>
+        <div class="box-group">
+          <div class="row"><label>Valor Tabela</label><input id="txtTabela" type="text" value="0,00" /></div>
+          <div class="row"><label>Adicional (+)</label><input id="txtAdicional" type="text" value="0,00" /></div>
+          <div class="row"><label>Desconto (-)</label><input id="txtDesconto" type="text" value="0,00" /></div>
+          <div class="row"><label>Valor Total</label><input id="txtTotal" type="text" value="0,00" readonly style="font-weight:700;" /></div>
+        </div>
+      </div>
+
+      <div class="actions" style="grid-template-columns:1fr 1fr 1fr;">
+        <button type="button" id="btnSalvar" class="btn-agendar">Agendar</button>
+        <button type="button" id="btnCancelarAgto" class="btn-sec hidden" style="color:#991b1b;border-color:#fca5a5;background:#fef2f2;">Cancelar</button>
+        <button type="button" id="btnLimparAgto" class="btn-sec">Fechar / Limpar</button>
+      </div>
+    </section>
+
+    <!-- ABA 2: AGENDA DO DIA -->
+    <section id="tabAgenda" class="card hidden">
+      <div class="row">
+        <label>Data da Agenda</label>
+        <input id="filtroAgendaData" type="text" readonly />
+        <button type="button" id="btnCalAgenda" class="btn-dots">...</button>
+      </div>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Hora</th><th>Pet / Tutor</th><th>Serviço</th><th>Total</th><th>Status</th></tr></thead>
+          <tbody id="tbodyAgenda"></tbody>
+        </table>
+      </div>
+    </section>
+    
+    <section id="tabResumo" class="card hidden">
+      <div class="grid-2" style="margin-bottom:6px;">
+        <div class="row" style="margin-bottom:0;">
+          <label style="width:76px;">Data De</label>
+          <input id="filtroResumoDe" type="text" readonly />
+          <button type="button" id="btnCalResumoDe" class="btn-dots">...</button>
+        </div>
+        <div class="row" style="margin-bottom:0;">
+          <label style="width:76px;">Data Até</label>
+          <input id="filtroResumoAte" type="text" readonly placeholder="Opcional" />
+          <button type="button" id="btnCalResumoAte" class="btn-dots">...</button>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:4px;margin-bottom:8px;">
+        <button type="button" id="btnBuscarResumo" class="btn-agendar" style="padding:8px;font-size:13px;">Atualizar Grade</button>
+        <button type="button" id="btnResumoTodasDatas" class="btn-sec" style="padding:8px;font-size:13px;">Buscar Todas Datas</button>
+        <button type="button" id="btnLimparFiltrosResumo" class="btn-sec" style="padding:8px;font-size:13px;">Limpar Filtros</button>
+      </div>
+
+      <div id="resumoCards" class="resumo-cards"></div>
+
+      <div class="barra-nav-grade">
+        <button type="button" id="btnRolarEsq">◀ Esq</button>
+        <button type="button" id="btnRolarDir">Dir ▶</button>
+        <button type="button" id="btnRolarCima">▲ Cima</button>
+        <button type="button" id="btnRolarBaixo">Baixo ▼</button>
+      </div>
+
+      <div class="tabela-excel" id="boxTabelaExcel">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Hora</th>
+              <th>DDD</th>
+              <th>Celular</th>
+              <th>Tutor</th>
+              <th>Pet</th>
+              <th>Raça</th>
+              <th>Porte</th>
+              <th>Serviço</th>
+              <th>Tabela</th>
+              <th>Adic.</th>
+              <th>Desc.</th>
+              <th>Final</th>
+              <th>Status Ag.</th>
+              <th>Status Pgto</th>
+              <th>Forma Pgto</th>
+              <th>Plano</th>
+              <th>Qtde de Pctes</th>
+              <th>Sessão</th>
+            </tr>
+            <tr class="linha-filtros" id="filtrosColunasResumo">
+              <th><input data-col="data" placeholder="Filtrar" /></th>
+              <th><input data-col="horario" placeholder="Filtrar" /></th>
+              <th><input data-col="ddd" placeholder="DDD" /></th>
+              <th><input data-col="celular" placeholder="Filtrar" /></th>
+              <th><input data-col="tutor" placeholder="Tutor" /></th>
+              <th><input data-col="pet" placeholder="Pet" /></th>
+              <th><input data-col="raca" placeholder="Raça" /></th>
+              <th><input data-col="porte" placeholder="Porte" /></th>
+              <th><input data-col="servico" placeholder="Serviço" /></th>
+              <th><input data-col="valor_tabela" placeholder="Valor" /></th>
+              <th><input data-col="adicional" placeholder="Valor" /></th>
+              <th><input data-col="desconto" placeholder="Valor" /></th>
+              <th><input data-col="valor_final" placeholder="Valor" /></th>
+              <th><input data-col="status_agenda" placeholder="Status" /></th>
+              <th><input data-col="status_pgto" placeholder="Pgto" /></th>
+              <th><input data-col="forma_pgto" placeholder="Forma" /></th>
+              <th><input data-col="tipo_plano" placeholder="Plano" /></th>
+              <th><input data-col="ciclo_pacote" placeholder="Qtde de Pctes" /></th>
+              <th><input data-col="sessao_pacote" placeholder="Sessão" /></th>
+            </tr>
+          </thead>
+          <tbody id="tbodyResumo"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ABA 3: CLIENTES E PETS (NOVO E ALTERAR) -->
+    <section id="tabClientes" class="card hidden">
+      <div class="grid-2" style="margin-bottom:8px;">
+        <button type="button" id="btnModoCliNovo" class="btn-agendar" style="padding:8px;font-size:13px;">Modo: Novo</button>
+        <button type="button" id="btnModoCliAlterar" class="btn-sec" style="padding:8px;font-size:13px;">Modo: Alterar</button>
+      </div>
+
+      <h2 id="tituloFormCli" style="margin:0 0 8px;font-size:15px;color:var(--azul);">Inclusão de Cliente Novo / Pet</h2>
+
+      <div class="row"><label>DDD</label><input id="cliDDD" type="tel" maxlength="3" list="dlDDDs" /></div>
+      <div class="row"><label>Celular</label><input id="cliCelular" type="tel" /></div>
+      <div class="row">
+        <label>Nome Tutor</label>
+        <input id="cliTutor" type="text" list="dlCliTutores" />
+        <datalist id="dlCliTutores"></datalist>
+      </div>
+      <div class="row">
+        <label>Nome do Pet</label>
+        <input id="cliPet" type="text" list="dlCliPets" />
+        <datalist id="dlCliPets"></datalist>
+        <button type="button" id="btnBuscarCli" class="btn-sec hidden" style="width:auto;padding:8px 10px;font-size:12px;">Buscar</button>
+      </div>
+      <div class="row"><label>Raça do Pet</label><input id="cliRaca" type="text" /></div>
+      <div class="row"><label>Porte do Pet</label><select id="cliPorte"></select></div>
+      <div class="row" style="align-items:flex-start;">
+        <label>Observação</label>
+        <textarea id="cliObs" class="obs-box" rows="3"></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btnSalvarCliente" class="btn-agendar">Cadastrar Novo</button>
+        <button type="button" id="btnFecharCliente" class="btn-sec">Fechar</button>
+      </div>
+    </section>
+
+    <!-- ABA 4: SERVIÇOS, PREÇOS E AS 6 TABELAS AUXILIARES -->
+    <section id="tabServicos" class="card hidden">
+      <h2 style="margin:0 0 8px;font-size:15px;color:var(--azul);">Tabela de Serviços e Preços</h2>
+      <div class="row"><label>Serviço</label><select id="srvNome"></select></div>
+      <div class="row"><label>Porte</label><select id="srvPorte"></select></div>
+      <div class="row"><label>Valor (R$)</label><input id="srvValor" type="text" value="55,00" /></div>
+      <div class="row"><label>Duração (min)</label><input id="srvDuracao" type="number" value="45" /></div>
+      <button type="button" id="btnSalvarServico" class="btn-agendar" style="width:100%;margin-bottom:10px;">Salvar Preço</button>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Serviço</th><th>Porte</th><th>Valor</th><th>Min</th></tr></thead>
+          <tbody id="tbodyServicos"></tbody>
+        </table>
+      </div>
+
+      <hr style="margin:14px 0;border:none;border-top:1px solid var(--borda);" />
+      <h2 style="margin:0 0 8px;font-size:15px;color:var(--azul);">Cadastro das Listas Auxiliares</h2>
+      <div class="row">
+        <label>Tabela</label>
+        <select id="lstTabelaAtiva">
+          <option value="lista_servicos">Lista de Serviços</option>
+          <option value="lista_portes">Lista de Portes</option>
+          <option value="lista_status_agenda">Status da Agenda</option>
+          <option value="lista_status_pgto">Status de Pagamento</option>
+          <option value="lista_forma_pgto">Formas de Pagamento</option>
+          <option value="lista_tipo_plano">Tipos de Plano</option>
+        </select>
+      </div>
+      <div class="row hidden" id="rowLstSigla">
+        <label>Sigla</label>
+        <input id="lstSigla" type="text" maxlength="10" placeholder="Ex.: P, M, G, GG" />
+      </div>      
+      <div class="row"><label>Descrição</label><input id="lstValor" type="text" placeholder="Ex.: Banho Medicinal" /></div>
+      <div class="row"><label>Ordem</label><input id="lstOrdem" type="number" value="0" /></div>
+      <div class="actions" style="margin-bottom:10px;">
+        <button type="button" id="btnSalvarItemLista" class="btn-agendar">Incluir Item</button>
+        <button type="button" id="btnLimparItemLista" class="btn-sec">Novo / Limpar</button>
+      </div>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Ordem</th><th>Descrição</th><th>Ações</th></tr></thead>
+          <tbody id="tbodyListaAux"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <nav id="navBottom" class="nav-bottom hidden">
+    <button data-tab="tabAgendar" class="ativo">Agendar</button>
+    <button data-tab="tabAgenda">Agenda</button>
+    <button data-tab="tabResumo">Resumo</button>
+    <button data-tab="tabClientes">Clientes/Pets</button>
+    <button data-tab="tabServicos">Serviços</button>
+  </nav>
+
+  <!-- MODAL CALENDÁRIO -->
+  <div id="modalCalendario" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:340px;">
+      <div class="modal-head">
+        <span>Selecionar Data</span>
+        <button type="button" id="btnFecharCal" class="btn-dots" style="width:30px;padding:3px;">×</button>
+      </div>
+      <div class="cal-top">
+        <button type="button" id="btnMesAnt" class="btn-dots">◀</button>
+        <strong id="lblMesAno"></strong>
+        <button type="button" id="btnProxMes" class="btn-dots">▶</button>
+      </div>
+      <div id="calHeader" class="cal-grid"></div>
+      <div id="calDias" class="cal-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL PESQUISA DE CLIENTES -->
+  <div id="modalPesquisa" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <span>Pesquisa de Clientes (use ? no início para conter trecho)</span>
+        <button type="button" id="btnFecharPesq" class="btn-dots" style="width:30px;padding:3px;">×</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1.2fr 1fr 1fr .55fr 1fr;gap:4px;">
+        <input id="pTutor" placeholder="Nome Tutor" />
+        <input id="pPet" placeholder="Nome Pet" />
+        <input id="pRaca" placeholder="Raça Pet" />
+        <input id="pDDD" type="tel" maxlength="3" placeholder="DDD" list="dlDDDs" />
+        <input id="pCelular" placeholder="Celular" />
+      </div>
+      <button type="button" id="btnExecutarPesquisa" class="btn-verde-full">►</button>
+      <div class="tabela-wrap">
+        <table>
+          <thead><tr><th>Nome Tutor</th><th>Nome Pet</th><th>Raça Pet</th><th>DDD</th><th>Celular</th></tr></thead>
+          <tbody id="tbodyPesquisa"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PROJETO_ID = "gvwrfepnuqbmfdzopcrp";
+    const SUPABASE_URL = "https://" + PROJETO_ID + ".supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_coasnJ8qz8d-pZHnxByF1g_AVVNGNmv";
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const MESES = ["Janeiro","Fevereiro","Março","Abril","Maio","Junho","Julho","Agosto","Setembro","Outubro","Novembro","Dezembro"];
+    const DIAS_SEM = ["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+
+    let idEdicao = null;
+    let idItemListaEdicao = null;
+    let modoCliente = "NOVO";
+    let racaSelecionada = "";
+    let sessaoCalculada = "Avulso";
+    let calCallback = null;
+    let calDataSel = new Date();
+    let calMes = calDataSel.getMonth();
+    let calAno = calDataSel.getFullYear();
+
+    const $ = (id) => document.getElementById(id);
+    const filaAvisos = [];
+    function mostrarProximoAviso() {
+      const modal = $("modalAvisoPetKey");
+      if (!modal || !filaAvisos.length || !modal.classList.contains("hidden")) return;
+      $("msgAvisoPetKey").textContent = filaAvisos.shift();
+      modal.classList.remove("hidden");
+      const btnOk = $("btnOkAvisoPetKey");
+      if (btnOk) {
+        btnOk.onclick = () => {
+          modal.classList.add("hidden");
+          mostrarProximoAviso();
+        };
+        btnOk.focus();
+      }
+    }
+    window.alert = (mensagem) => {
+      filaAvisos.push(String(mensagem ?? ""));
+      mostrarProximoAviso();
+    };
+   function perguntarPetKey(mensagem, opcoes) {
+      return new Promise((resolve) => {
+        const modal = $("modalConfirmPetKey");
+        const boxBotoes = $("botoesConfirmPetKey");
+        $("msgConfirmPetKey").textContent = mensagem;
+        boxBotoes.innerHTML = "";
+
+        opcoes.forEach((op) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.textContent = op.texto;
+          btn.className = op.classe || "btn-sec";
+          btn.style.width = "100%";
+          btn.style.padding = "10px";
+          if (op.estilo) btn.style.cssText += ";" + op.estilo;
+          btn.onclick = () => {
+            modal.classList.add("hidden");
+            resolve(op.valor);
+          };
+          boxBotoes.appendChild(btn);
+        });
+
+        modal.classList.remove("hidden");
+      });
+    }
+
+    const pad = (n) => String(n).padStart(2, "0");
+    const fmtDataBR = (d) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+    const parseDataBR = (s) => {
+      const [d, m, a] = s.split("/").map(Number);
+      return new Date(a, m - 1, d);
+    };
+    const dataParaISO = (s) => {
+      const [d, m, a] = s.split("/");
+      return `${a}-${m}-${d}`;
+    };
+    const isoParaBR = (iso) => {
+      const [a, m, d] = iso.split("-");
+      return `${d}/${m}/${a}`;
+    };
+    const parseMoeda = (v) => Number(String(v || "0").replace(/\./g, "").replace(",", ".")) || 0;
+    const fmtMoeda = (n) => Number(n || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const montarChavePet = (ddd, cel, pet) => `${ddd.trim()}${cel.trim()}${pet.trim().replace(/\s+/g, " ").toUpperCase()}`;
+
+    function preencherSelect(id, lista, vazio = false) {
+      const el = $(id);
+      const anterior = el.value;
+      el.innerHTML = (vazio ? '<option value=""></option>' : "") +
+        lista.map((x) => `<option value="${x}">${x}</option>`).join("");
+      if (anterior && lista.includes(anterior)) el.value = anterior;
+    }
+
+    async function carregarHorarios(horarioManter = "") {
+      const todos = [];
+      for (let min = 9 * 60; min <= 19 * 60; min += 15) {
+        todos.push(`${pad(Math.floor(min / 60))}:${pad(min % 60)}`);
+      }
+
+      const dataStr = $("txtData").value.trim();
+      const ocupados = new Set();
+
+      if (dataStr) {
+        const dataISO = dataParaISO(dataStr);
+        let q = sb.from("agendamentos")
+          .select("id, horario")
+          .eq("data_agto", dataISO)
+          .neq("status_agenda", "Faltou");
+        if (idEdicao) q = q.neq("id", idEdicao);
+        const { data } = await q;
+        (data || []).forEach((r) => ocupados.add(r.horario));
+      }
+
+      const livres = todos.filter((h) => !ocupados.has(h) || h === horarioManter);
+      preencherSelect("cboHora", livres, true);
+      if (horarioManter) $("cboHora").value = horarioManter;
+    }
+
+    function recalcularTotal() {
+      const tab = parseMoeda($("txtTabela").value);
+      const adi = parseMoeda($("txtAdicional").value);
+      const desc = parseMoeda($("txtDesconto").value);
+      $("txtTabela").value = fmtMoeda(tab);
+      $("txtAdicional").value = fmtMoeda(adi);
+      $("txtDesconto").value = fmtMoeda(desc);
+      $("txtTotal").value = fmtMoeda(tab + adi - desc);
+    }
+
+    async function lerTabelaLista(nomeTabela) {
+      const cols = nomeTabela === "lista_portes" ? "id, sigla, valor, ordem" : "id, valor, ordem";
+      const { data } = await sb.from(nomeTabela)
+        .select(cols)
+        .order("ordem")
+        .order("valor");
+      return data || [];
+    }
+   
+   async function carregarListaDDDs() {
+      const { data } = await sb.from("clientes_pets").select("ddd").order("ddd");
+      const unicos = [...new Set(
+        (data || []).map((r) => String(r.ddd || "").trim()).filter(Boolean)
+      )].sort();
+
+      $("dlDDDs").innerHTML = unicos.map((d) => `<option value="${d}">`).join("");
+      preencherSelect("txtDDD", unicos, true);
+      preencherSelect("pDDD", unicos, true);
+    }
+
+   async function carregarTodasAsListas() {
+      const [srvs, portes, stAg, stPg, fmPg, planos] = await Promise.all([
+        lerTabelaLista("lista_servicos"),
+        lerTabelaLista("lista_portes"),
+        lerTabelaLista("lista_status_agenda"),
+        lerTabelaLista("lista_status_pgto"),
+        lerTabelaLista("lista_forma_pgto"),
+        lerTabelaLista("lista_tipo_plano")
+      ]);
+
+      const v = (arr) => arr.map((x) => x.valor);
+      const pSiglas = portes.map((x) => (x.sigla || x.valor).trim());
+
+      preencherSelect("cboServico", v(srvs), true);
+      preencherSelect("srvNome", v(srvs));
+      preencherSelect("cboPorte", pSiglas);
+      preencherSelect("cliPorte", pSiglas);
+      preencherSelect("srvPorte", pSiglas);
+      preencherSelect("cboStatusAgenda", v(stAg));
+      preencherSelect("cboStatusPgto", v(stPg));
+      preencherSelect("cboFormaPgto", v(fmPg), true);
+      preencherSelect("cboTipoPlano", v(planos));
+
+      await renderizarTabelaListaAtiva();
+    }
+
+    function limparFormItemLista() {
+      idItemListaEdicao = null;
+      $("lstSigla").value = "";
+      $("lstValor").value = "";
+      $("lstOrdem").value = "0";
+      $("btnSalvarItemLista").textContent = "Incluir Item";
+    }
+
+    async function renderizarTabelaListaAtiva() {
+      const tabela = $("lstTabelaAtiva").value;
+      const ehPorte = tabela === "lista_portes";
+      $("rowLstSigla").classList.toggle("hidden", !ehPorte);
+
+      const itens = await lerTabelaLista(tabela);
+
+      $("tbodyListaAux").innerHTML = itens.map((it) => `
+        <tr>
+          <td style="width:52px;">${it.ordem}</td>
+          <td>${ehPorte ? `<strong>${it.sigla || ""}</strong> - ` : ""}${it.valor}</td>
+          <td style="width:128px;white-space:nowrap;">
+            <button type="button" class="btn-sec btn-ed-lst" data-id="${it.id}" data-sigla="${(it.sigla || "").replace(/"/g, "&quot;")}" data-valor="${it.valor.replace(/"/g, "&quot;")}" data-ordem="${it.ordem}" style="padding:4px 7px;font-size:11px;">Editar</button>
+            <button type="button" class="btn-sec btn-del-lst" data-id="${it.id}" style="padding:4px 7px;font-size:11px;color:#991b1b;">Excluir</button>
+          </td>
+        </tr>`).join("");
+
+      $("tbodyListaAux").querySelectorAll(".btn-ed-lst").forEach((b) => {
+        b.onclick = () => {
+          idItemListaEdicao = Number(b.dataset.id);
+          $("lstSigla").value = b.dataset.sigla || "";
+          $("lstValor").value = b.dataset.valor;
+          $("lstOrdem").value = b.dataset.ordem;
+          $("btnSalvarItemLista").textContent = "Salvar Alteração";
+        };
+      });
+
+     $("tbodyListaAux").querySelectorAll(".btn-del-lst").forEach((b) => {
+        b.onclick = async () => {
+          const confirmar = await perguntarPetKey(
+            "Excluir este item da lista?",
+            [
+              {
+                texto: "Excluir",
+                valor: true,
+                classe: "btn-sec",
+                estilo: "color:#991b1b;border-color:#fca5a5;background:#fef2f2;"
+              },
+              {
+                texto: "Voltar",
+                valor: false,
+                classe: "btn-sec"
+              }
+            ]
+          );
+          if (!confirmar) return;
+          const { error } = await sb.from(tabela).delete().eq("id", Number(b.dataset.id));
+          if (error) { alert(error.message); return; }
+          limparFormItemLista();
+          await carregarTodasAsListas();
+        };
+      });
+    }
+
+    function abrirCalendario(dataStr, onSelect) {
+      calDataSel = dataStr ? parseDataBR(dataStr) : new Date();
+      calMes = calDataSel.getMonth();
+      calAno = calDataSel.getFullYear();
+      calCallback = onSelect;
+      desenharCalendario();
+      $("modalCalendario").classList.remove("hidden");
+    }
+
+    function desenharCalendario() {
+      $("lblMesAno").textContent = `${MESES[calMes]} / ${calAno}`;
+      $("calHeader").innerHTML = DIAS_SEM.map((d, i) =>
+        `<div class="cal-sem ${i === 0 || i === 6 ? "fds" : ""}">${d}</div>`
+      ).join("");
+
+      const primeiro = new Date(calAno, calMes, 1);
+      const inicioSem = primeiro.getDay();
+      const totalDias = new Date(calAno, calMes + 1, 0).getDate();
+      const hoje = new Date();
+      let html = "";
+
+      for (let i = 0; i < 42; i++) {
+        const num = i - inicioSem + 1;
+        if (num >= 1 && num <= totalDias) {
+          const dt = new Date(calAno, calMes, num);
+          const sem = dt.getDay();
+          let cls = "cal-dia";
+          if (dt.toDateString() === calDataSel.toDateString()) cls += " sel";
+          else if (dt.toDateString() === hoje.toDateString()) cls += " hoje";
+          else if (sem === 0 || sem === 6) cls += " fds";
+          html += `<button type="button" class="${cls}" data-dia="${num}">${num}</button>`;
+        } else {
+          html += `<div style="visibility:hidden;"></div>`;
+        }
+      }
+      $("calDias").innerHTML = html;
+      $("calDias").querySelectorAll("button[data-dia]").forEach((btn) => {
+        btn.onclick = () => {
+          const escolhida = new Date(calAno, calMes, Number(btn.dataset.dia));
+          $("modalCalendario").classList.add("hidden");
+          if (calCallback) calCallback(fmtDataBR(escolhida));
+        };
+      });
+    }
+
+    async function carregarPetsPorTelefone() {
+      const ddd = $("txtDDD").value.trim();
+      const cel = $("txtCelular").value.trim();
+      if (ddd.length < 2 || cel.length < 8) return;
+      const { data } = await sb.from("clientes_pets")
+        .select("*").eq("ddd", ddd).eq("celular", cel).order("tutor").order("pet");
+      if (data && data.length) {
+        preencherSelect("cboPet", data.map((r) => r.pet));
+        const atual = data[0];
+        $("cboTutor").value = atual.tutor;
+        $("cboPorte").value = atual.porte;
+        $("txtObservacoes").value = atual.observacoes || "";
+        racaSelecionada = atual.raca || "";
+      }
+    }
+
+    async function buscarValorServico() {
+      const srv = $("cboServico").value.trim();
+      const porte = $("cboPorte").value.trim();
+      if (!srv) { alert("Primeiro você deve selecionar o Serviço."); return; }
+      if (!porte) { alert("Primeiro você deve selecionar o Porte do Pet."); return; }
+      const { data } = await sb.from("servicos")
+        .select("valor_padrao").ilike("servico", srv).ilike("porte", porte).maybeSingle();
+      if (data) {
+        $("txtTabela").value = fmtMoeda(data.valor_padrao);
+        recalcularTotal();
+      } else {
+        alert("Não foi encontrado preço no Cadastro de Tabela de Preço de Serviços para o Serviço selecionado.");
+      }
+    }
+
+    let ultimoAvisoRenovacao = "";
+
+    async function verificarPacoteCliente(vindoDaPesquisa = false) {
+      const ddd = $("txtDDD").value.trim();
+      const celular = $("txtCelular").value.trim();
+      const pet = $("cboPet").value.trim();
+      const porte = $("cboPorte").value.trim();
+      const box = $("boxPacote");
+      const tbodyBox = box ? box.querySelector("tbody") : null;
+
+      if (!ddd || !celular || !pet) {
+        sessaoCalculada = "Avulso";
+        $("txtCiclo").value = "";
+        if (tbodyBox) tbodyBox.innerHTML = "";
+        if (box) box.classList.add("hidden");
+        recalcularTotal();
+        return;
+      }
+
+      const norm = (s) => String(s || "").trim().replace(/\s+/g, " ").toUpperCase();
+      const soDig = (s) => String(s || "").replace(/\D/g, "");
+
+      const { data: todosDoPet, error } = await sb.from("agendamentos")
+        .select("*")
+        .ilike("pet", `%${pet}%`)
+        .order("data_agto", { ascending: true })
+        .order("horario", { ascending: true })
+        .order("id", { ascending: true });
+
+      if (error) {
+        alert("Erro ao buscar agendamentos do pet: " + error.message);
+        return;
+      }
+
+      const listaGeral = (todosDoPet || []).filter((r) =>
+        soDig(r.ddd) === soDig(ddd) &&
+        soDig(r.celular) === soDig(celular) &&
+        norm(r.pet) === norm(pet) &&
+        norm(r.status_agenda) !== "FALTOU"
+      );
+
+      const hoje = new Date();
+      const hojeISO = `${hoje.getFullYear()}-${pad(hoje.getMonth() + 1)}-${pad(hoje.getDate())}`;
+      const limite60 = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + 60);
+      const limite60ISO = `${limite60.getFullYear()}-${pad(limite60.getMonth() + 1)}-${pad(limite60.getDate())}`;
+
+      const extrairTotalPacote = (reg) => {
+        const texto = `${reg.tipo_plano || ""} ${reg.servico || ""}`;
+        const m = texto.match(/\((\d+)\)/);
+        return m ? Number(m[1]) : 0;
+      };
+
+      const gruposPacote = new Map();
+      for (const r of listaGeral) {
+        const tot = extrairTotalPacote(r);
+        if (tot <= 0) continue;
+        const cicloReg = Number(r.ciclo_pacote) || 1;
+        const chaveGrupo = `${norm(r.servico)}||${norm(r.tipo_plano)}||${cicloReg}`;
+        if (!gruposPacote.has(chaveGrupo)) {
+          gruposPacote.set(chaveGrupo, {
+            servico: r.servico,
+            tipo_plano: r.tipo_plano,
+            ciclo: cicloReg,
+            total: tot,
+            itens: []
+          });
+        }
+        gruposPacote.get(chaveGrupo).itens.push(r);
+      }
+
+      let grupoAberto = null;
+      for (const g of gruposPacote.values()) {
+        const maiorFeita = g.itens.reduce(
+          (acc, item) => Math.max(acc, Number(String(item.sessao_pacote || "").split("/")[0]) || 0),
+          0
+        );
+        if (maiorFeita < g.total) {
+          grupoAberto = g;
+        }
+      }
+
+      if (!idEdicao && vindoDaPesquisa && grupoAberto) {
+        $("cboServico").value = grupoAberto.servico;
+        $("cboTipoPlano").value = grupoAberto.tipo_plano;
+        $("txtCiclo").value = String(grupoAberto.ciclo);
+      }
+
+      const servico = $("cboServico").value.trim();
+      const plano = $("cboTipoPlano").value.trim();
+
+      const idsIncluidos = new Set();
+      const listaExibir = [];
+      const adicionarSemDuplicar = (reg) => {
+        if (!idsIncluidos.has(reg.id)) {
+          idsIncluidos.add(reg.id);
+          listaExibir.push(reg);
+        }
+      };
+
+      if (grupoAberto) {
+        grupoAberto.itens.forEach(adicionarSemDuplicar);
+      }
+
+      listaGeral
+        .filter((r) => {
+          const dt = String(r.data_agto || "").slice(0, 10);
+          return dt >= hojeISO && dt <= limite60ISO;
+        })
+        .forEach(adicionarSemDuplicar);
+
+      listaExibir.sort((a, b) =>
+        `${a.data_agto} ${a.horario || ""} ${String(a.id).padStart(10, "0")}`
+          .localeCompare(`${b.data_agto} ${b.horario || ""} ${String(b.id).padStart(10, "0")}`)
+      );
+
+      if (tbodyBox) {
+        tbodyBox.innerHTML = listaExibir.map((r, idx) => `
+          <tr class="linha-clicavel" data-idx="${idx}">
+            <td>${isoParaBR(r.data_agto)} ${r.horario || ""}</td>
+            <td>${r.servico || ""}</td>
+            <td>${r.tipo_plano || ""}</td>
+            <td>${fmtMoeda(r.valor_final)}</td>
+            <td>${r.sessao_pacote || "Avulso"}</td>
+          </tr>`).join("");
+
+        tbodyBox.querySelectorAll("tr").forEach((tr) => {
+          tr.onclick = () => {
+            const item = listaExibir[Number(tr.dataset.idx)];
+            if (item) carregarParaEdicao(item);
+          };
+        });
+      }
+
+      if (box) {
+        box.classList.toggle("hidden", listaExibir.length === 0);
+      }
+
+      let valorPadrao = 0;
+      if (servico && porte) {
+        const { data: srv } = await sb.from("servicos")
+          .select("valor_padrao")
+          .eq("servico", servico)
+          .eq("porte", porte)
+          .maybeSingle();
+        valorPadrao = srv ? Number(srv.valor_padrao) || 0 : 0;
+      }
+      $("txtTabela").value = fmtMoeda(valorPadrao);
+
+      const matchTotal = `${plano} ${servico}`.match(/\((\d+)\)/);
+      if (!matchTotal || !servico) {
+        sessaoCalculada = "Avulso";
+        $("txtCiclo").value = "";
+        recalcularTotal();
+        return;
+      }
+
+      const totalSessoes = Number(matchTotal[1]);
+      const doMesmoPacote = listaGeral.filter(
+        (r) => norm(r.servico) === norm(servico) && norm(r.tipo_plano) === norm(plano)
+      );
+
+      let ciclo = 1;
+      let numeroSessao = 1;
+
+      if (doMesmoPacote.length) {
+        const ultimo = doMesmoPacote[doMesmoPacote.length - 1];
+        const cicloAnterior = Number(ultimo.ciclo_pacote) || 1;
+        const feita = Number(String(ultimo.sessao_pacote || "").split("/")[0]) || 0;
+
+        if (feita >= totalSessoes) {
+          ciclo = cicloAnterior + 1;
+          numeroSessao = 1;
+        } else {
+          ciclo = cicloAnterior;
+          numeroSessao = feita + 1;
+        }
+      }
+
+      $("txtCiclo").value = String(ciclo);
+      sessaoCalculada = `${numeroSessao}/${totalSessoes}`;
+
+      if (!idEdicao) {
+        $("txtDesconto").value = numeroSessao === 1 ? "0,00" : fmtMoeda(valorPadrao);
+
+        const chaveAviso = `${ddd}-${celular}-${pet}-${servico}-${ciclo}-${sessaoCalculada}`;
+        if (numeroSessao === totalSessoes && ultimoAvisoRenovacao !== chaveAviso) {
+          ultimoAvisoRenovacao = chaveAviso;
+          const tutorNome = $("cboTutor").value.trim() || "Tutor";
+          const foneLimpo = `${ddd}${celular}`.replace(/\D/g, "");
+          const msgAviso =
+            `Esta é a última sessão (${sessaoCalculada}) deste pacote Tutor ${tutorNome} do ${pet} (${servico}).\n\n` +
+            `Valor desta sessão: R$ 0,00 (já pago neste pacote)\n` +
+            `Valor para renovar o próximo pacote: R$ ${fmtMoeda(valorPadrao)}\n\n` +
+            `Aproveite para confirmar se deseja renovar.`;
+
+          const acao = await perguntarPetKey(msgAviso, [
+            {
+              texto: "OK, continuar agendamento",
+              valor: "ok",
+              classe: "btn-agendar"
+            },
+            {
+              texto: "Avisar tutor no WhatsApp",
+              valor: "whats",
+              classe: "btn-sec"
+            }
+          ]);
+
+          if (acao === "whats" && foneLimpo.length >= 10) {
+            const textoZap = encodeURIComponent(
+              `Olá, ${tutorNome}! O próximo atendimento de ${pet} (${servico}) é a última sessão (${sessaoCalculada}) do pacote atual. Gostaria de já deixar o próximo pacote renovado?`
+            );
+            window.open("https:/" + "/wa.me/55" + foneLimpo + "?text=" + textoZap, "_blank");
+          }
+        }
+      }
+      recalcularTotal();
+    }
+
+    async function carregarParaEdicao(ag) {
+      idEdicao = ag.id;
+      $("tituloFormAgto").textContent = `Alterar Agendamento (#${ag.id})`;
+      $("btnSalvar").textContent = "Salvar Alterações";
+      $("btnCancelarAgto").classList.remove("hidden");
+      $("txtData").value = isoParaBR(ag.data_agto);
+      await carregarHorarios(ag.horario);
+      $("cboHora").value = ag.horario;
+      $("txtDDD").value = ag.ddd;
+      $("txtCelular").value = ag.celular;
+      $("cboTutor").value = ag.tutor;
+      preencherSelect("cboPet", [ag.pet]);
+      $("cboPet").value = ag.pet;
+      $("cboPorte").value = ag.porte;
+      $("cboServico").value = ag.servico;
+      $("txtTabela").value = fmtMoeda(ag.valor_tabela);
+      $("txtAdicional").value = fmtMoeda(ag.adicional);
+      $("txtDesconto").value = fmtMoeda(ag.desconto);
+      $("cboStatusAgenda").value = ag.status_agenda;
+      $("cboStatusPgto").value = ag.status_pgto;
+      $("cboFormaPgto").value = ag.forma_pgto;
+      $("cboTipoPlano").value = ag.tipo_plano;
+      $("txtCiclo").value = ag.ciclo_pacote || "";
+      sessaoCalculada = ag.sessao_pacote || "Avulso";
+
+      const { data: cli } = await sb.from("clientes_pets")
+        .select("observacoes")
+        .eq("ddd", ag.ddd)
+        .eq("celular", ag.celular)
+        .eq("pet", ag.pet)
+        .maybeSingle();
+      $("txtObservacoes").value = cli ? (cli.observacoes || "") : "";
+
+      recalcularTotal();
+      trocarAba("tabAgendar");
+    }
+
+    function limparFormularioAgto() {
+      idEdicao = null;
+      racaSelecionada = "";
+      sessaoCalculada = "Avulso";
+      $("tituloFormAgto").textContent = "Novo Agendamento";
+      $("btnSalvar").textContent = "Agendar";
+      $("btnCancelarAgto").classList.add("hidden");
+      $("txtData").value = fmtDataBR(new Date());
+      carregarHorarios();
+      $("cboHora").value = "";
+      $("txtDDD").value = "";
+      $("txtCelular").value = "";
+      $("cboTutor").value = "";
+      $("cboPet").innerHTML = "";
+      $("txtCiclo").value = "";
+      $("txtObservacoes").value = "";
+      $("txtTabela").value = "0,00";
+      $("txtAdicional").value = "0,00";
+      $("txtDesconto").value = "0,00";
+      $("txtTotal").value = "0,00";
+      $("boxPacote").classList.add("hidden");
+    }
+
+    async function executarPesquisaClientes() {
+      const filtros = [
+        ["tutor", $("pTutor").value.trim()],
+        ["pet", $("pPet").value.trim()],
+        ["raca", $("pRaca").value.trim()],
+        ["ddd", $("pDDD").value.trim()],
+        ["celular", $("pCelular").value.trim()]
+      ];
+      if (filtros.every(([, v]) => !v)) {
+        alert("Você deve digitar algum DADO referente aos filtros para poder fazer a pesquisa.");
+        $("pTutor").focus();
+        return;
+      }
+
+      let query = sb.from("clientes_pets").select("*").limit(200);
+      for (const [col, val] of filtros) {
+        if (!val) continue;
+        query = val.startsWith("?")
+          ? query.ilike(col, `%${val.slice(1).trim()}%`)
+          : query.ilike(col, `${val}%`);
+      }
+
+      const { data, error } = await query.order("tutor").order("pet").order("celular");
+      if (error) { alert(error.message); return; }
+      if (!data.length) {
+        alert("Não foi encontrado nenhum registro com os filtros informados.");
+        $("tbodyPesquisa").innerHTML = "";
+        return;
+      }
+
+      $("tbodyPesquisa").innerHTML = data.map((r) => `
+        <tr class="linha-clicavel" data-json='${JSON.stringify(r).replace(/'/g, "&apos;")}'>
+          <td>${r.tutor}</td><td>${r.pet}</td><td>${r.raca || ""}</td><td>${r.ddd}</td><td>${r.celular}</td>
+        </tr>`).join("");
+
+      $("tbodyPesquisa").querySelectorAll("tr").forEach((tr) => {
+        tr.onclick = async () => {
+          const r = JSON.parse(tr.dataset.json);
+          $("txtDDD").value = r.ddd;
+          $("txtCelular").value = r.celular;
+          $("cboTutor").value = r.tutor;
+          preencherSelect("cboPet", [r.pet]);
+          $("cboPet").value = r.pet;
+          $("cboPorte").value = r.porte;
+          $("txtObservacoes").value = r.observacoes || "";
+          racaSelecionada = r.raca || "";
+          $("modalPesquisa").classList.add("hidden");
+          await verificarPacoteCliente();
+        };
+      });
+    }
+
+    async function salvarAgendamento() {
+      const dataStr = $("txtData").value.trim();
+      const hora = $("cboHora").value.trim();
+      const ddd = $("txtDDD").value.trim();
+      const celular = $("txtCelular").value.trim();
+      const tutor = $("cboTutor").value.trim();
+      const pet = $("cboPet").value.trim();
+      const servico = $("cboServico").value.trim();
+      const porte = $("cboPorte").value.trim();
+
+      if (!dataStr || !hora || !ddd || !celular || !pet || !servico) {
+        alert("Preencha Data, Horário, DDD, Celular, Nome do Pet e Serviço.");
+        return;
+      }
+
+      const dataISO = dataParaISO(dataStr);
+      let qConflito = sb.from("agendamentos")
+        .select("*")
+        .eq("data_agto", dataISO)
+        .eq("horario", hora)
+        .neq("status_agenda", "Faltou");
+      if (idEdicao) qConflito = qConflito.neq("id", idEdicao);
+      const { data: conflito } = await qConflito.maybeSingle();
+      if (conflito) {
+        alert(`Horário já reservado em ${dataStr} às ${hora}!\nPet: ${conflito.pet} (${conflito.tutor})`);
+        return;
+      }
+
+      const ehPacote = servico.toUpperCase().includes("PCTE") || $("cboTipoPlano").value.toUpperCase().includes("PCTE");
+      let ciclo = $("txtCiclo").value.trim();
+      let sessao = sessaoCalculada;
+      if (ehPacote) {
+        ciclo = ciclo || "1";
+        if (sessao === "Avulso") {
+          const match = (servico + " " + $("cboTipoPlano").value).match(/\((\d+)\)/);
+          sessao = `1/${match ? match[1] : 4}`;
+        }
+      } else {
+        sessao = "Avulso";
+      }
+
+      const payload = {
+        data_agto: dataISO,
+        horario: hora,
+        ddd,
+        celular,
+        tutor,
+        pet,
+        raca: racaSelecionada,
+        servico,
+        porte,
+        valor_tabela: parseMoeda($("txtTabela").value),
+        adicional: parseMoeda($("txtAdicional").value),
+        desconto: parseMoeda($("txtDesconto").value),
+        status_agenda: $("cboStatusAgenda").value,
+        status_pgto: $("cboStatusPgto").value,
+        forma_pgto: $("cboFormaPgto").value,
+        tipo_plano: $("cboTipoPlano").value,
+        ciclo_pacote: ciclo,
+        sessao_pacote: sessao
+      };
+
+      const res = idEdicao
+        ? await sb.from("agendamentos").update(payload).eq("id", idEdicao)
+        : await sb.from("agendamentos").insert(payload);
+
+      if (res.error) { alert(res.error.message); return; }
+      alert("Agendamento salvo com sucesso!");
+      limparFormularioAgto();
+      await carregarAgendaDoDia();
+    }
+
+    function definirModoCliente(modo) {
+      modoCliente = modo;
+      const alterar = modo === "ALTERAR";
+      $("tituloFormCli").textContent = alterar ? "Alteração de Cliente / Pet" : "Inclusão de Cliente Novo / Pet";
+      $("btnSalvarCliente").textContent = alterar ? "Salvar Alterações" : "Cadastrar Novo";
+      $("btnBuscarCli").classList.toggle("hidden", !alterar);
+      $("btnModoCliNovo").className = alterar ? "btn-sec" : "btn-agendar";
+      $("btnModoCliAlterar").className = alterar ? "btn-agendar" : "btn-sec";
+    }
+
+    async function carregarSugestoesClientePorTelefone() {
+      const ddd = $("cliDDD").value.trim();
+      const cel = $("cliCelular").value.trim();
+      $("dlCliTutores").innerHTML = "";
+      $("dlCliPets").innerHTML = "";
+      if (ddd.length < 2 || cel.length < 8) return;
+
+      const { data } = await sb.from("clientes_pets")
+        .select("*").eq("ddd", ddd).eq("celular", cel).order("tutor").order("pet");
+      const lista = data || [];
+      const tutores = [...new Set(lista.map((r) => r.tutor).filter(Boolean))];
+      const pets = [...new Set(lista.map((r) => r.pet).filter(Boolean))];
+
+      $("dlCliTutores").innerHTML = tutores.map((t) => `<option value="${t}">`).join("");
+      $("dlCliPets").innerHTML = pets.map((p) => `<option value="${p}">`).join("");
+
+      if (!$("cliTutor").value.trim() && tutores.length > 0) $("cliTutor").value = tutores[0];
+      if (modoCliente === "ALTERAR" && pets.length === 1) {
+        $("cliPet").value = pets[0];
+        await preencherDadosPetCliente(false);
+      }
+    }
+
+    async function preencherDadosPetCliente(avisar = true) {
+      const ddd = $("cliDDD").value.trim();
+      const cel = $("cliCelular").value.trim();
+      const pet = $("cliPet").value.trim();
+      if (!ddd || !cel || !pet) {
+        if (avisar) alert("Informe DDD, Celular e Nome do Pet para buscar.");
+        return null;
+      }
+      const chave = montarChavePet(ddd, cel, pet);
+      const { data } = await sb.from("clientes_pets")
+        .select("*").eq("chave_cliente_pet", chave).maybeSingle();
+      if (!data) {
+        if (avisar) alert("Cadastro não encontrado para essa chave DDD + Celular + Pet.");
+        return null;
+      }
+      $("cliTutor").value = data.tutor || "";
+      $("cliRaca").value = data.raca || "";
+      $("cliPorte").value = data.porte || "";
+      $("cliObs").value = data.observacoes || "";
+      return data;
+    }
+
+    function limparFormularioCliente() {
+      ["cliDDD", "cliCelular", "cliTutor", "cliPet", "cliRaca", "cliObs"].forEach((id) => $(id).value = "");
+      $("dlCliTutores").innerHTML = "";
+      $("dlCliPets").innerHTML = "";
+    }
+
+    async function carregarAgendaDoDia() {
+      const dataISO = dataParaISO($("filtroAgendaData").value);
+      const { data } = await sb.from("agendamentos")
+        .select("*").eq("data_agto", dataISO).order("horario");
+      $("tbodyAgenda").innerHTML = (data || []).map((ag) => `
+        <tr class="linha-clicavel" data-json='${JSON.stringify(ag).replace(/'/g, "&apos;")}'>
+          <td><strong>${ag.horario}</strong></td>
+          <td>${ag.pet}<br><small>${ag.tutor}</small></td>
+          <td>${ag.servico}</td>
+          <td>R$ ${fmtMoeda(ag.valor_final)}</td>
+          <td>${ag.status_agenda}<br><small>${ag.status_pgto}</small></td>
+        </tr>`).join("");
+      $("tbodyAgenda").querySelectorAll("tr").forEach((tr) => {
+        tr.onclick = () => carregarParaEdicao(JSON.parse(tr.dataset.json));
+      });
+    }
+
+    async function carregarTabelaServicos() {
+      const { data } = await sb.from("servicos").select("*").order("servico").order("porte");
+      $("tbodyServicos").innerHTML = (data || []).map((s) => `
+        <tr><td>${s.servico}</td><td>${s.porte}</td><td>R$ ${fmtMoeda(s.valor_padrao)}</td><td>${s.duracao_min}</td></tr>`
+      ).join("");
+    }
+
+    function trocarAba(idAba) {
+      ["tabAgendar", "tabAgenda", "tabResumo", "tabClientes", "tabServicos"].forEach((id) => {
+        $(id).classList.toggle("hidden", id !== idAba);
+      });
+      document.querySelectorAll("#navBottom button").forEach((b) => {
+        b.classList.toggle("ativo", b.dataset.tab === idAba);
+      });
+      if (idAba === "tabAgenda") carregarAgendaDoDia();
+      if (idAba === "tabResumo") {
+        if (!$("filtroResumoDe").value) $("filtroResumoDe").value = $("filtroAgendaData").value || fmtDataBR(new Date());
+        carregarGradeResumo(false);
+      }
+      if (idAba === "tabServicos") {
+        carregarTabelaServicos();
+        renderizarTabelaListaAtiva();
+      }
+    }
+
+    let dadosResumoBrutos = [];
+    let dadosResumoFiltrados = [];
+
+    async function carregarGradeResumo(todasDatas = false) {
+      let query = sb.from("agendamentos").select("*");
+
+      if (!todasDatas) {
+        const de = $("filtroResumoDe").value.trim();
+        const ate = $("filtroResumoAte").value.trim();
+        if (de && ate) {
+          query = query.gte("data_agto", dataParaISO(de)).lte("data_agto", dataParaISO(ate));
+        } else if (de) {
+          query = query.eq("data_agto", dataParaISO(de));
+        }
+      }
+
+      const { data, error } = await query
+        .order("data_agto", { ascending: true })
+        .order("horario", { ascending: true })
+        .limit(1000);
+
+      if (error) {
+        alert("Erro ao carregar resumo: " + error.message);
+        return;
+      }
+
+      dadosResumoBrutos = (data || []).map((ag) => ({
+        ...ag,
+        data: isoParaBR(ag.data_agto)
+      }));
+      aplicarFiltrosGradeResumo();
+    }
+
+    function aplicarFiltrosGradeResumo() {
+      const ativos = Array.from(document.querySelectorAll("#filtrosColunasResumo input"))
+        .map((el) => [el.dataset.col, el.value.trim().toLowerCase()])
+        .filter(([, v]) => v !== "");
+
+      dadosResumoFiltrados = dadosResumoBrutos.filter((ag) =>
+        ativos.every(([col, termo]) => String(ag[col] ?? "").toLowerCase().includes(termo))
+      );
+
+      let totalFinal = 0;
+      let totalPago = 0;
+      let totalPendente = 0;
+      let ativosCount = 0;
+
+      for (const ag of dadosResumoFiltrados) {
+        const vf = Number(ag.valor_final) || 0;
+        const ehFaltou = String(ag.status_agenda || "").trim().toUpperCase() === "FALTOU";
+        if (ehFaltou && vf === 0) continue;
+        if (!ehFaltou) ativosCount += 1;
+        totalFinal += vf;
+        if (String(ag.status_pgto || "").trim().toUpperCase() === "PAGO") totalPago += vf;
+        else totalPendente += vf;
+      }
+
+      $("resumoCards").innerHTML = `
+        <div class="resumo-item">Atendimentos (sem Faltou)<strong>${ativosCount} / ${dadosResumoFiltrados.length}</strong></div>
+        <div class="resumo-item">Total Final<strong>R$ ${fmtMoeda(totalFinal)}</strong></div>
+        <div class="resumo-item">Pago<strong>R$ ${fmtMoeda(totalPago)}</strong></div>
+        <div class="resumo-item">Pendente / Parcial<strong>R$ ${fmtMoeda(totalPendente)}</strong></div>
+      `;
+
+      $("tbodyResumo").innerHTML = dadosResumoFiltrados.map((ag, idx) => `
+        <tr class="linha-clicavel" data-idx="${idx}">
+          <td>${ag.data}</td>
+          <td><strong>${ag.horario}</strong></td>
+          <td>${ag.ddd || ""}</td>
+          <td>${ag.celular || ""}</td>
+          <td>${ag.tutor || ""}</td>
+          <td>${ag.pet || ""}</td>
+          <td>${ag.raca || ""}</td>
+          <td>${ag.porte || ""}</td>
+          <td>${ag.servico || ""}</td>
+          <td>${fmtMoeda(ag.valor_tabela)}</td>
+          <td>${fmtMoeda(ag.adicional)}</td>
+          <td>${fmtMoeda(ag.desconto)}</td>
+          <td><strong>${fmtMoeda(ag.valor_final)}</strong></td>
+          <td>${ag.status_agenda || ""}</td>
+          <td>${ag.status_pgto || ""}</td>
+          <td>${ag.forma_pgto || ""}</td>
+          <td>${ag.tipo_plano || ""}</td>
+          <td>${ag.ciclo_pacote || ""}</td>
+          <td>${ag.sessao_pacote || ""}</td>
+        </tr>`).join("");
+
+      $("tbodyResumo").querySelectorAll("tr").forEach((tr) => {
+        tr.onclick = () => {
+          const item = dadosResumoFiltrados[Number(tr.dataset.idx)];
+          if (item) carregarParaEdicao(item);
+        };
+      });
+    }
+
+    document.querySelectorAll("#filtrosColunasResumo input").forEach((el) => {
+      el.oninput = aplicarFiltrosGradeResumo;
+    });
+    $("btnCalResumoDe").onclick = () => abrirCalendario($("filtroResumoDe").value, (d) => {
+      $("filtroResumoDe").value = d;
+      carregarGradeResumo(false);
+    });
+    $("btnCalResumoAte").onclick = () => abrirCalendario($("filtroResumoAte").value || $("filtroResumoDe").value, (d) => {
+      $("filtroResumoAte").value = d;
+      carregarGradeResumo(false);
+    });
+    $("btnBuscarResumo").onclick = () => carregarGradeResumo(false);
+    $("btnResumoTodasDatas").onclick = () => {
+      $("filtroResumoDe").value = "";
+      $("filtroResumoAte").value = "";
+      carregarGradeResumo(true);
+    };
+    $("btnLimparFiltrosResumo").onclick = () => {
+      document.querySelectorAll("#filtrosColunasResumo input").forEach((el) => { el.value = ""; });
+      aplicarFiltrosGradeResumo();
+    };
+    $("btnRolarEsq").onclick = () => {
+      $("boxTabelaExcel").scrollBy({ left: -260, behavior: "smooth" });
+    };
+    $("btnRolarDir").onclick = () => {
+      $("boxTabelaExcel").scrollBy({ left: 260, behavior: "smooth" });
+    };
+    $("btnRolarCima").onclick = () => {
+      $("boxTabelaExcel").scrollBy({ top: -260, behavior: "smooth" });
+    };
+    $("btnRolarBaixo").onclick = () => {
+      $("boxTabelaExcel").scrollBy({ top: 260, behavior: "smooth" });
+    };
+    async function iniciarSessao() {
+      const { data: { session } } = await sb.auth.getSession();
+      const logado = Boolean(session);
+      $("viewLogin").classList.toggle("hidden", logado);
+      $("viewApp").classList.toggle("hidden", !logado);
+      $("navBottom").classList.toggle("hidden", !logado);
+      $("btnSair").classList.toggle("hidden", !logado);
+      if (logado) {
+        await carregarTodasAsListas();
+        await carregarListaDDDs();
+        await carregarAgendaDoDia();
+        await carregarTabelaServicos();
+      }
+    }
+
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js");
+    carregarHorarios();
+    $("filtroAgendaData").value = fmtDataBR(new Date());
+    limparFormularioAgto();
+
+    $("btnEntrar").onclick = async () => {
+      const { error } = await sb.auth.signInWithPassword({
+        email: $("loginEmail").value.trim(),
+        password: $("loginSenha").value
+      });
+      if (error) alert("Erro ao entrar: " + error.message);
+      else iniciarSessao();
+    };
+    $("btnSair").onclick = async () => { await sb.auth.signOut(); iniciarSessao(); };
+
+    document.querySelectorAll("#navBottom button").forEach((b) => {
+      b.onclick = () => trocarAba(b.dataset.tab);
+    });
+
+    $("btnCalendario").onclick = () => abrirCalendario($("txtData").value, (d) => {
+      $("txtData").value = d;
+      $("filtroAgendaData").value = d;
+      carregarHorarios();
+      carregarAgendaDoDia();
+    });
+    $("btnCalAgenda").onclick = () => abrirCalendario($("filtroAgendaData").value, (d) => {
+      $("filtroAgendaData").value = d;
+      carregarAgendaDoDia();
+    });
+    $("btnFecharCal").onclick = () => $("modalCalendario").classList.add("hidden");
+    $("btnMesAnt").onclick = () => {
+      calMes--;
+      if (calMes < 0) { calMes = 11; calAno--; }
+      desenharCalendario();
+    };
+    $("btnProxMes").onclick = () => {
+      calMes++;
+      if (calMes > 11) { calMes = 0; calAno++; }
+      desenharCalendario();
+    };
+
+    document.querySelectorAll(".btn-abrir-pesquisa").forEach((btn) => {
+      btn.onclick = () => {
+        if (!$("txtData").value.trim()) { alert("Primeiro informe a DATA."); return; }
+        if (!$("cboHora").value.trim()) { alert("Primeiro informe o Horário."); return; }
+        ["pTutor", "pPet", "pRaca", "pDDD", "pCelular"].forEach((id) => $(id).value = "");
+        $("tbodyPesquisa").innerHTML = "";
+        $("modalPesquisa").classList.remove("hidden");
+        $("pTutor").focus();
+      };
+    });
+    $("btnFecharPesq").onclick = () => $("modalPesquisa").classList.add("hidden");
+    $("btnExecutarPesquisa").onclick = executarPesquisaClientes;
+
+    $("txtDDD").onchange = carregarPetsPorTelefone;
+    $("txtCelular").onchange = carregarPetsPorTelefone;
+    $("cboServico").onchange = buscarValorServico;
+    $("cboPorte").onchange = buscarValorServico;
+    ["txtTabela", "txtAdicional", "txtDesconto"].forEach((id) => $(id).onchange = recalcularTotal);
+    $("btnSalvar").onclick = salvarAgendamento;
+
+   function somarDiasISO(dataISO, dias) {
+      const [ano, mes, dia] = dataISO.split("-").map(Number);
+      const dt = new Date(ano, mes - 1, dia + dias);
+      return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
+    }
+
+    async function salvarAgendamentoPetKey(ev) {
+      if (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+      }
+      const dataBR = $("txtData").value.trim();
+      const horario = $("cboHora").value.trim();
+      const ddd = $("txtDDD").value.trim();
+      const celular = $("txtCelular").value.trim();
+      const tutor = $("cboTutor").value.trim();
+      const pet = $("cboPet").value.trim();
+      const porte = $("cboPorte").value.trim();
+      const servico = $("cboServico").value.trim();
+      const statusAgenda = $("cboStatusAgenda").value.trim() || "Agendado";
+      const statusPgto = $("cboStatusPgto").value.trim() || "Pendente";
+      const formaPgto = $("cboFormaPgto").value.trim();
+      const tipoPlano = $("cboTipoPlano").value.trim() || "Avulso";
+      const cicloPacote = $("txtCiclo").value.trim();
+
+      const lerNum = (txt) => Number(
+        String(txt || "0").replace(/\./g, "").replace(",", ".").replace(/[^\d.-]/g, "")
+      ) || 0;
+
+      const valorTabela = lerNum($("txtTabela").value);
+      const adicional = lerNum($("txtAdicional").value);
+      const desconto = lerNum($("txtDesconto").value);
+
+      if (!dataBR || !horario || !ddd || !celular || !pet || !porte || !servico) {
+        alert("Preencha Data, Horário, DDD, Celular, Pet, Porte e Serviço.");
+        return;
+      }
+
+      const dataISO = dataParaISO(dataBR);
+      const baseRegistro = {
+        data_agto: dataISO,
+        horario,
+        ddd,
+        celular,
+        tutor,
+        pet,
+        raca: racaSelecionada || "",
+        servico,
+        porte,
+        valor_tabela: valorTabela,
+        adicional,
+        desconto,
+        status_agenda: statusAgenda,
+        status_pgto: statusPgto,
+        forma_pgto: formaPgto,
+        tipo_plano: tipoPlano,
+        ciclo_pacote: cicloPacote,
+        sessao_pacote: sessaoCalculada || "Avulso"
+      };
+
+      if (idEdicao) {
+        const { error } = await sb.from("agendamentos").update(baseRegistro).eq("id", idEdicao);
+        if (error) { alert("Erro ao salvar alterações: " + error.message); return; }
+        alert("Agendamento atualizado!");
+        limparFormularioAgto();
+        await carregarAgendaDoDia();
+        return;
+      }
+
+      const matchTotal = tipoPlano.match(/\((\d+)\)/);
+      const totalSessoes = matchTotal ? Number(matchTotal[1]) : 0;
+      const numSessao = Number(String(sessaoCalculada || "").split("/")[0]) || 0;
+
+      if (totalSessoes > 1 && numSessao === 1) {
+        const passoDias = totalSessoes === 2 ? 14 : 7;
+        const datasPrevistas = Array.from({ length: totalSessoes }, (_, i) =>
+          somarDiasISO(dataISO, i * passoDias)
+        );
+        const resumoDatas = datasPrevistas.map((d, i) => `${i + 1}/${totalSessoes}: ${isoParaBR(d)}`).join("\n");
+
+        const modo = await perguntarPetKey(
+          `Novo ${tipoPlano} às ${horario} (mesmo dia da semana):\n\n${resumoDatas}\n\nDeseja criar todas as ${totalSessoes} sessões agora?`,
+          [
+            {
+              texto: `Sim, criar as ${totalSessoes} sessões`,
+              valor: "todas",
+              classe: "btn-agendar"
+            },
+            {
+              texto: "Criar só a 1ª sessão",
+              valor: "unica",
+              classe: "btn-sec"
+            },
+            {
+              texto: "Voltar",
+              valor: "voltar",
+              classe: "btn-sec"
+            }
+          ]
+        );
+
+        if (modo === "voltar") return;
+
+        if (modo === "todas") {
+          const { data: ocupados } = await sb.from("agendamentos")
+            .select("data_agto, horario, pet")
+            .in("data_agto", datasPrevistas)
+            .eq("horario", horario)
+            .neq("status_agenda", "Faltou");
+
+          if (ocupados && ocupados.length) {
+            const listaChoque = ocupados
+              .map((o) => `${isoParaBR(o.data_agto)} ${o.horario} (${o.pet})`)
+              .join("\n");
+            alert(`Já existe agendamento nestes horários:\n\n${listaChoque}\n\nEscolha outro horário ou crie só a 1ª sessão.`);
+            return;
+          }
+
+          const lote = datasPrevistas.map((dt, idx) => {
+            if (idx === 0) {
+              return {
+                ...baseRegistro,
+                data_agto: dt,
+                sessao_pacote: `1/${totalSessoes}`
+              };
+            }
+            return {
+              ...baseRegistro,
+              data_agto: dt,
+              valor_tabela: valorTabela,
+              adicional: 0,
+              desconto: valorTabela,
+              status_agenda: "Agendado",
+              status_pgto: "Pago",
+              forma_pgto: "Pacote",
+              sessao_pacote: `${idx + 1}/${totalSessoes}`
+            };
+          });
+
+          const { error } = await sb.from("agendamentos").insert(lote);
+          if (error) { alert("Erro ao gerar pacote: " + error.message); return; }
+          alert(`${totalSessoes} sessões criadas para ${pet}!`);
+          limparFormularioAgto();
+          await carregarAgendaDoDia();
+          return;
+        }
+      }
+
+      const { error } = await sb.from("agendamentos").insert(baseRegistro);
+      if (error) { alert("Erro ao agendar: " + error.message); return; }
+      alert("Agendamento salvo!");
+      limparFormularioAgto();
+      await carregarAgendaDoDia();
+    }
+
+    $("btnSalvar").onclick = salvarAgendamentoPetKey;
+    if ($("btnSalvar").form) {
+      $("btnSalvar").form.onsubmit = salvarAgendamentoPetKey;
+    }
+
+    $("btnLimparAgto").onclick = limparFormularioAgto;
+    
+    $("cboServico").addEventListener("change", async () => {
+      const servico = $("cboServico").value.trim();
+      const matchQtd = servico.match(/\((\d+)\)/);
+      const selectPlano = $("cboTipoPlano");
+
+      if (matchQtd) {
+        const marcador = `(${matchQtd[1]})`;
+        const opcaoPlano = Array.from(selectPlano.options).find((opt) =>
+          opt.value.includes(marcador) || opt.text.includes(marcador)
+        );
+        if (opcaoPlano) {
+          selectPlano.value = opcaoPlano.value;
+        }
+      } else {
+        const opcaoAvulso = Array.from(selectPlano.options).find((opt) =>
+          opt.value.trim().toLowerCase() === "avulso"
+        );
+        if (opcaoAvulso) {
+          selectPlano.value = opcaoAvulso.value;
+        }
+      }
+
+      await verificarPacoteCliente();
+    });
+
+   $("btnCancelarAgto").onclick = async () => {
+      if (!idEdicao) return;
+
+      const { data: atual, error: errAtual } = await sb
+        .from("agendamentos")
+        .select("*")
+        .eq("id", idEdicao)
+        .single();
+
+      if (errAtual || !atual) {
+        alert("Não foi possível verificar este agendamento.");
+        return;
+      }
+
+      const matchSessao = String(atual.sessao_pacote || "").trim().match(/^(\d+)\/(\d+)$/);
+      const numSessao = matchSessao ? Number(matchSessao[1]) : 0;
+      const totalSessoes = matchSessao ? Number(matchSessao[2]) : 0;
+
+      if (numSessao === 1 && totalSessoes > 1) {
+        const { data: doCiclo } = await sb
+          .from("agendamentos")
+          .select("data_agto, horario, status_agenda")
+          .eq("ddd", atual.ddd)
+          .eq("celular", atual.celular)
+          .eq("pet", atual.pet)
+          .eq("servico", atual.servico)
+          .eq("tipo_plano", atual.tipo_plano)
+          .eq("ciclo_pacote", atual.ciclo_pacote)
+          .order("data_agto", { ascending: true });
+
+        const ultimaData = (doCiclo && doCiclo.length)
+          ? doCiclo[doCiclo.length - 1].data_agto
+          : atual.data_agto;
+        const sugestaoISO = somarDiasISO(ultimaData, totalSessoes === 2 ? 14 : 7);
+        const sugestaoBR = isoParaBR(sugestaoISO);
+        const dataOrigCurta = isoParaBR(atual.data_agto).slice(0, 5);
+        const rotuloRep = `1/${totalSessoes} Rep. ${dataOrigCurta}`;
+
+        const acao = await perguntarPetKey(
+          `Esta é a 1ª sessão (${atual.sessao_pacote}), onde o pagamento está registrado em ${isoParaBR(atual.data_agto)}.\n\n` +
+          `Para manter seu caixa nesta data, ela ficará como 'Faltou' (com o valor pago mantido e horário liberado) e será criada uma reposição "${rotuloRep}" zerada.\n\n` +
+          `Data sugerida para a reposição: ${sugestaoBR} às ${atual.horario}`,
+          [
+            {
+              texto: `Cancelar 1ª e repor em ${sugestaoBR} (${atual.horario})`,
+              valor: "sugerida",
+              classe: "btn-agendar"
+            },
+            {
+              texto: "Cancelar 1ª e escolher outra data",
+              valor: "escolher",
+              classe: "btn-sec"
+            },
+            {
+              texto: "Voltar",
+              valor: "voltar",
+              classe: "btn-sec"
+            }
+          ]
+        );
+
+        if (acao === "voltar") return;
+
+        const criarReposicao = async (novaDataBR) => {
+          const novaDataISO = dataParaISO(novaDataBR);
+          const { data: choque } = await sb
+            .from("agendamentos")
+            .select("pet, tutor")
+            .eq("data_agto", novaDataISO)
+            .eq("horario", atual.horario)
+            .neq("status_agenda", "Faltou")
+            .maybeSingle();
+
+          if (choque) {
+            alert(`O horário ${atual.horario} em ${novaDataBR} já está ocupado por ${choque.pet} (${choque.tutor}). Escolha outra data.`);
+            return;
+          }
+
+          const { error: errFalta } = await sb
+            .from("agendamentos")
+            .update({ status_agenda: "Faltou" })
+            .eq("id", atual.id);
+          if (errFalta) { alert(errFalta.message); return; }
+
+          const valorTab = Number(atual.valor_tabela) || 0;
+          const { error: errRep } = await sb
+            .from("agendamentos")
+            .insert({
+              data_agto: novaDataISO,
+              horario: atual.horario,
+              ddd: atual.ddd,
+              celular: atual.celular,
+              tutor: atual.tutor,
+              pet: atual.pet,
+              raca: atual.raca || "",
+              servico: atual.servico,
+              porte: atual.porte,
+              valor_tabela: valorTab,
+              adicional: 0,
+              desconto: valorTab,
+              status_agenda: "Agendado",
+              status_pgto: "Pago",
+              forma_pgto: "Pacote",
+              tipo_plano: atual.tipo_plano,
+              ciclo_pacote: atual.ciclo_pacote,
+              sessao_pacote: rotuloRep
+            });
+          if (errRep) { alert("Erro ao criar reposição: " + errRep.message); return; }
+
+          alert(`1ª sessão mantida no caixa de ${isoParaBR(atual.data_agto)} como 'Faltou'. Reposição "${rotuloRep}" criada em ${novaDataBR} às ${atual.horario}.`);
+          limparFormularioAgto();
+          await carregarAgendaDoDia();
+        };
+
+        if (acao === "sugerida") {
+          await criarReposicao(sugestaoBR);
+        } else if (acao === "escolher") {
+          abrirCalendario(sugestaoBR, async (dataEscolhidaBR) => {
+            await criarReposicao(dataEscolhidaBR);
+          });
+        }
+        return;
+      }
+
+      const escolha = await perguntarPetKey(
+        "O que deseja fazer com este agendamento?",
+        [
+          {
+            texto: "Marcar como 'Faltou' (libera o horário)",
+            valor: "faltou",
+            classe: "btn-agendar"
+          },
+          {
+            texto: "Excluir definitivamente",
+            valor: "excluir",
+            classe: "btn-sec",
+            estilo: "color:#991b1b;border-color:#fca5a5;background:#fef2f2;"
+          },
+          {
+            texto: "Voltar",
+            valor: "voltar",
+            classe: "btn-sec"
+          }
+        ]
+      );
+      if (escolha === "voltar") return;
+
+      const res = escolha === "faltou"
+        ? await sb.from("agendamentos").update({ status_agenda: "Faltou" }).eq("id", idEdicao)
+        : await sb.from("agendamentos").delete().eq("id", idEdicao);
+      if (res.error) { alert(res.error.message); return; }
+      alert(escolha === "faltou" ? "Agendamento marcado como 'Faltou'." : "Agendamento removido.");
+      limparFormularioAgto();
+      await carregarAgendaDoDia();
+    };
+
+    $("btnModoCliNovo").onclick = () => definirModoCliente("NOVO");
+    $("btnModoCliAlterar").onclick = () => definirModoCliente("ALTERAR");
+    $("cliDDD").oninput = carregarSugestoesClientePorTelefone;
+    $("cliCelular").oninput = carregarSugestoesClientePorTelefone;
+    $("cliPet").onchange = () => {
+      if (modoCliente === "ALTERAR") preencherDadosPetCliente(false);
+    };
+    $("btnBuscarCli").onclick = () => preencherDadosPetCliente(true);
+    $("btnFecharCliente").onclick = () => {
+      limparFormularioCliente();
+      trocarAba("tabAgendar");
+    };
+
+    $("btnSalvarCliente").onclick = async () => {
+      const ddd = $("cliDDD").value.trim();
+      const celular = $("cliCelular").value.trim();
+      const tutor = $("cliTutor").value.trim();
+      const pet = $("cliPet").value.trim();
+      const raca = $("cliRaca").value.trim();
+      const porte = $("cliPorte").value;
+      const observacoes = $("cliObs").value.trim();
+
+      if (!ddd || !celular || !pet) {
+        alert("Preencha DDD, Celular e Nome do Pet.");
+        return;
+      }
+
+      const chave = montarChavePet(ddd, celular, pet);
+      const { data: existente } = await sb.from("clientes_pets")
+        .select("id").eq("chave_cliente_pet", chave).maybeSingle();
+
+      if (modoCliente === "ALTERAR") {
+        if (!existente) {
+          alert("Cadastro não encontrado. Clique em Buscar ou use Inclusão de Cliente Novo.");
+          return;
+        }
+        const { error } = await sb.from("clientes_pets")
+          .update({ tutor, pet, raca, porte, observacoes }).eq("id", existente.id);
+        if (error) { alert(error.message); return; }
+        alert("Cadastro atualizado!");
+      } else {
+        if (existente) {
+          alert("Este DDD + Celular + Pet já está cadastrado.");
+          return;
+        }
+        const { error } = await sb.from("clientes_pets")
+          .insert({ ddd, celular, tutor, pet, raca, porte, observacoes });
+        if (error) { alert(error.message); return; }
+        alert("Cliente/Pet cadastrado!");
+      }
+
+      await carregarListaDDDs();
+      limparFormularioCliente();
+      trocarAba("tabAgendar");
+    };
+
+    $("btnSalvarServico").onclick = async () => {
+      const payload = {
+        servico: $("srvNome").value,
+        porte: $("srvPorte").value,
+        valor_padrao: parseMoeda($("srvValor").value),
+        duracao_min: Number($("srvDuracao").value) || 45
+      };
+      const { error } = await sb.from("servicos").upsert(payload, { onConflict: "servico,porte" });
+      if (error) alert(error.message);
+      else { alert("Preço salvo!"); carregarTabelaServicos(); }
+    };
+
+    $("lstTabelaAtiva").onchange = () => {
+      limparFormItemLista();
+      renderizarTabelaListaAtiva();
+    };
+    $("btnLimparItemLista").onclick = limparFormItemLista;
+
+    $("btnSalvarItemLista").onclick = async () => {
+      const tabela = $("lstTabelaAtiva").value;
+      const ehPorte = tabela === "lista_portes";
+      const sigla = $("lstSigla").value.trim().toUpperCase();
+      const valor = $("lstValor").value.trim();
+      const ordem = Number($("lstOrdem").value) || 0;
+
+      if (ehPorte && !sigla) { alert("Informe a sigla do porte (ex.: P, M, G, GG)."); return; }
+      if (!valor) { alert("Informe a descrição do item."); return; }
+
+      const dados = ehPorte ? { sigla, valor, ordem } : { valor, ordem };
+      const res = idItemListaEdicao
+        ? await sb.from(tabela).update(dados).eq("id", idItemListaEdicao)
+        : await sb.from(tabela).insert(dados);
+
+      if (res.error) { alert(res.error.message); return; }
+      limparFormItemLista();
+      await carregarTodasAsListas();
+    };
+
+    iniciarSessao();
+  </script>
+  <datalist id="dlDDDs"></datalist>
+  
+  <div id="modalAvisoPetKey" class="modal-backdrop hidden" style="z-index:100;">
+    <div class="modal" style="max-width:360px;background:#fff;border:2px solid var(--azul);">
+      <div class="modal-head" style="color:var(--azul);border-bottom:1px solid var(--borda);padding-bottom:6px;">
+        <span>PetKey Banho e Tosa</span>
+      </div>
+      <div id="msgAvisoPetKey" style="font-size:14px;line-height:1.45;white-space:pre-line;padding:8px 0 14px;"></div>
+      <button type="button" id="btnOkAvisoPetKey" class="btn-agendar" style="width:100%;padding:10px;">OK</button>
+    </div>
+  </div>
+  
+  <div id="modalConfirmPetKey" class="modal-backdrop hidden" style="z-index:101;">
+    <div class="modal" style="max-width:380px;background:#fff;border:2px solid var(--azul);">
+      <div class="modal-head" style="color:var(--azul);border-bottom:1px solid var(--borda);padding-bottom:6px;">
+        <span>PetKey Banho e Tosa</span>
+      </div>
+      <div id="msgConfirmPetKey" style="font-size:14px;line-height:1.45;white-space:pre-line;padding:8px 0 14px;"></div>
+      <div id="botoesConfirmPetKey" style="display:grid;gap:8px;"></div>
+    </div>
+  </div>
+</body>
+</html>
