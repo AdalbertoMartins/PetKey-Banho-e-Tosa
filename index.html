@@ -579,6 +579,8 @@
       if (anterior && lista.includes(anterior)) el.value = anterior;
     }
 
+    let agendamentosPorHorario = new Map();
+
     async function carregarHorarios(horarioManter = "") {
       const todos = [];
       for (let min = 9 * 60; min <= 19 * 60; min += 15) {
@@ -586,23 +588,64 @@
       }
 
       const dataStr = $("txtData").value.trim();
-      const ocupados = new Set();
+      agendamentosPorHorario = new Map();
 
       if (dataStr) {
         const dataISO = dataParaISO(dataStr);
         let q = sb.from("agendamentos")
-          .select("id, horario")
+          .select("*")
           .eq("data_agto", dataISO)
           .neq("status_agenda", "Faltou");
         if (idEdicao) q = q.neq("id", idEdicao);
         const { data } = await q;
-        (data || []).forEach((r) => ocupados.add(r.horario));
+        (data || []).forEach((r) => agendamentosPorHorario.set(r.horario, r));
       }
 
-      const livres = todos.filter((h) => !ocupados.has(h) || h === horarioManter);
-      preencherSelect("cboHora", livres, true);
-      if (horarioManter) $("cboHora").value = horarioManter;
+      const el = $("cboHora");
+      const anterior = horarioManter || el.value;
+      el.innerHTML = '<option value=""></option>' + todos.map((h) => {
+        const ag = agendamentosPorHorario.get(h);
+        if (ag && h !== horarioManter) {
+          const pet = ag.pet || "Ocupado";
+          return `<option value="${h}" style="background:#fee2e2;color:#991b1b;font-weight:700;">${h} • Ocupado (${pet})</option>`;
+        }
+        return `<option value="${h}">${h}</option>`;
+      }).join("");
+
+      if (anterior && (!agendamentosPorHorario.has(anterior) || anterior === horarioManter)) {
+        el.value = anterior;
+      } else {
+        el.value = "";
+      }
     }
+
+    $("cboHora").onchange = async () => {
+      const h = $("cboHora").value;
+      const ag = agendamentosPorHorario.get(h);
+      if (!ag) return;
+
+      const abrir = await perguntarPetKey(
+        `O horário ${h} já está ocupado por ${ag.pet} (${ag.tutor || "Sem tutor"}).\n\nDeseja abrir este agendamento para visualizar ou alterar?`,
+        [
+          {
+            texto: "Abrir agendamento",
+            valor: true,
+            classe: "btn-agendar"
+          },
+          {
+            texto: "Voltar e escolher outro horário",
+            valor: false,
+            classe: "btn-sec"
+          }
+        ]
+      );
+
+      if (abrir) {
+        await carregarParaEdicao(ag);
+      } else {
+        $("cboHora").value = "";
+      }
+    };
 
     function recalcularTotal() {
       const tab = parseMoeda($("txtTabela").value);
